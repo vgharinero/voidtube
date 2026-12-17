@@ -56,7 +56,7 @@
 .externalLink {
   padding: 10px 16px;
   border-radius: 10px;
-  font-family: 'Alliance No1', sans-serif;
+  font-family: var(--font-alliance), sans-serif;
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;

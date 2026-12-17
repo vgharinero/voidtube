@@ -6,6 +6,7 @@ import { DownloadFrame } from '@/components/download-frame/DownloadFrame';
 import { Logo } from '@/components/logo/Logo';
 import { PreviewEditor } from '@/components/preview-editor/PreviewEditor';
 import { SearchBar } from '@/components/search/SearchBar';
+import { DEMO_SAMPLES, findDemoSample } from '@/lib/demo-samples';
 import { DownloadFormat, DownloadProgressEvent, TrimRange, VideoSearchResult } from '@/types/voidtube';
 
 const INITIAL_PROGRESS: DownloadProgressState = {
@@ -13,7 +14,8 @@ const INITIAL_PROGRESS: DownloadProgressState = {
   processing: null,
 };
 
-const IS_DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === 'true';
+const IS_STATIC_DEMO = process.env.NEXT_PUBLIC_STATIC_DEMO === 'true';
+const IS_DEMO_MODE = IS_STATIC_DEMO || process.env.NEXT_PUBLIC_DEMO_MODE === 'true';
 
 function triggerBrowserDownload(url: string, filename: string) {
   const anchor = document.createElement('a');
@@ -30,6 +32,7 @@ export function VoidtubeApp() {
   const [active, setActive] = useState(false);
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
+  const [demoFallbackNotice, setDemoFallbackNotice] = useState<string | null>(null);
   const [video, setVideo] = useState<VideoSearchResult | null>(null);
   const [range, setRange] = useState<TrimRange>([0, 0]);
 
@@ -71,6 +74,7 @@ export function VoidtubeApp() {
     setActive(false);
     setSearching(false);
     setSearchError(null);
+    setDemoFallbackNotice(null);
     setVideo(null);
     setRange([0, 0]);
   }, [resetDownloadState]);
@@ -84,6 +88,7 @@ export function VoidtubeApp() {
         setActive(false);
         setSearching(false);
         setSearchError(null);
+        setDemoFallbackNotice(null);
         setVideo(null);
         setRange([0, 0]);
         return;
@@ -95,13 +100,28 @@ export function VoidtubeApp() {
 
       lastSearchedTermRef.current = term;
       searchAbortRef.current?.abort();
-      const controller = new AbortController();
-      searchAbortRef.current = controller;
 
       resetDownloadState();
       setActive(true);
-      setSearching(true);
       setSearchError(null);
+      setDemoFallbackNotice(null);
+
+      if (IS_STATIC_DEMO) {
+        const { sample, exactMatch } = findDemoSample(term);
+        setVideo(sample);
+        setRange([0, sample.duration]);
+        setSearching(false);
+        if (!exactMatch) {
+          setDemoFallbackNotice(
+            'Static GitHub Pages showcase uses pre-generated Creative Commons samples. Self-host with Docker to search any YouTube video.',
+          );
+        }
+        return;
+      }
+
+      const controller = new AbortController();
+      searchAbortRef.current = controller;
+      setSearching(true);
 
       try {
         const response = await fetch(`/api/search?term=${encodeURIComponent(term)}`, {
@@ -249,6 +269,28 @@ export function VoidtubeApp() {
 
       <section className="content" aria-label="Voidtube workspace">
         <SearchBar value={query} onChange={setQuery} onSearch={handleSearch} onClear={handleReset} />
+
+        {IS_STATIC_DEMO && (
+          <div className="demo-samples" role="group" aria-label="Creative Commons sample videos">
+            <span>Try a sample:</span>
+            {DEMO_SAMPLES.map((sample) => (
+              <button
+                key={sample.videoId}
+                type="button"
+                className="demo-sample-pill"
+                aria-pressed={video?.videoId === sample.videoId}
+                onClick={() => {
+                  setQuery(sample.shortLabel);
+                  void handleSearch(sample.shortLabel);
+                }}
+              >
+                {sample.shortLabel}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {demoFallbackNotice && <p className="demo-fallback-note">{demoFallbackNotice}</p>}
 
         <div
           className="searching-content"

@@ -67,7 +67,7 @@
   border-radius: 10px;
   background-color: var(--semilight);
   color: var(--background1);
-  font-family: 'Alliance No1', sans-serif;
+  font-family: var(--font-alliance), sans-serif;
   font-size: 13px;
   font-weight: 600;
   line-height: 1;

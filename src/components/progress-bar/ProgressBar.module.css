@@ -1,6 +1,6 @@
 .progressbar {
   width: 78%;
-  font-family: 'Alliance No1', sans-serif;
+  font-family: var(--font-alliance), sans-serif;
   font-weight: 400;
   font-size: 14px;
   line-height: 18px;
