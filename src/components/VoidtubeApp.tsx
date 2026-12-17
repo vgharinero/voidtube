@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Done, DownloadProgressState } from '@/components/done/Done';
 import { DownloadFrame } from '@/components/download-frame/DownloadFrame';
-import { Logo } from '@/components/logo/Logo';
+import { CompactLogo, HeroHeader } from '@/components/logo/Logo';
 import { PreviewEditor } from '@/components/preview-editor/PreviewEditor';
 import { SearchBar } from '@/components/search/SearchBar';
 import { DEMO_SAMPLES, findDemoSample } from '@/lib/demo-samples';
@@ -112,9 +112,7 @@ export function VoidtubeApp() {
         setRange([0, sample.duration]);
         setSearching(false);
         if (!exactMatch) {
-          setDemoFallbackNotice(
-            'Static GitHub Pages showcase uses pre-generated Creative Commons samples. Self-host with Docker to search any YouTube video.',
-          );
+          setDemoFallbackNotice('Showing a Creative Commons sample · Self-host with Docker to search any video.');
         }
         return;
       }
@@ -265,14 +263,15 @@ export function VoidtubeApp() {
 
   return (
     <main className="app">
-      <Logo compact={active} onReset={handleReset} />
+      <CompactLogo compact={active} onReset={handleReset} />
 
       <section className="content" aria-label="Voidtube workspace">
+        <HeroHeader compact={active} />
         <SearchBar value={query} onChange={setQuery} onSearch={handleSearch} onClear={handleReset} />
 
         {IS_STATIC_DEMO && (
           <div className="demo-samples" role="group" aria-label="Creative Commons sample videos">
-            <span>Try a sample:</span>
+            <span className="demo-samples-label">Try a sample:</span>
             {DEMO_SAMPLES.map((sample) => (
               <button
                 key={sample.videoId}
@@ -317,7 +316,13 @@ export function VoidtubeApp() {
               onBackToEditor={resetDownloadState}
             />
           ) : (
-            <PreviewEditor video={video} range={range} onRangeChange={setRange} loading={searching} />
+            <PreviewEditor
+              key={video?.videoId ?? 'empty'}
+              video={video}
+              range={range}
+              onRangeChange={setRange}
+              loading={searching}
+            />
           )}
 
           {!searchError && (
@@ -336,11 +341,17 @@ export function VoidtubeApp() {
       </section>
 
       <footer className="app-footer">
-        For personal &amp; educational use with content you own or have permission to download. Powered by{' '}
-        <a href="https://github.com/vgharinero/youtube-timeline" target="_blank" rel="noopener noreferrer">
-          youtube-timeline
-        </a>
-        .
+        <p>For personal &amp; educational use with content you own or have permission to download.</p>
+        <p>
+          © 2022–{new Date().getFullYear()}{' '}
+          <a href="https://github.com/vgharinero" target="_blank" rel="noopener noreferrer">
+            @vgharinero
+          </a>{' '}
+          · Powered by{' '}
+          <a href="https://github.com/vgharinero/youtube-timeline" target="_blank" rel="noopener noreferrer">
+            youtube-timeline
+          </a>
+        </p>
       </footer>
     </main>
   );

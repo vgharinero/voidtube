@@ -9,11 +9,13 @@ interface RangeSliderProps {
   duration: number;
   value: TrimRange;
   onChange: (nextRange: TrimRange, activeThumb: 'start' | 'end') => void;
+  onScrubStart?: (thumb: 'start' | 'end', seconds: number) => void;
+  onScrubEnd?: (thumb: 'start' | 'end', seconds: number) => void;
 }
 
 type ActiveThumb = 'start' | 'end' | null;
 
-export function RangeSlider({ duration, value, onChange }: RangeSliderProps) {
+export function RangeSlider({ duration, value, onChange, onScrubStart, onScrubEnd }: RangeSliderProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [activeThumb, setActiveThumb] = useState<ActiveThumb>(null);
 
@@ -35,18 +37,20 @@ export function RangeSlider({ duration, value, onChange }: RangeSliderProps) {
   );
 
   const updateThumb = useCallback(
-    (thumb: 'start' | 'end', nextSeconds: number) => {
+    (thumb: 'start' | 'end', nextSeconds: number): number => {
       if (thumb === 'start') {
         const clamped = Math.max(0, Math.min(nextSeconds, value[1] - minDistance));
         if (clamped !== value[0]) {
           onChange([clamped, value[1]], 'start');
         }
-      } else {
-        const clamped = Math.min(safeDuration, Math.max(nextSeconds, value[0] + minDistance));
-        if (clamped !== value[1]) {
-          onChange([value[0], clamped], 'end');
-        }
+        return clamped;
       }
+
+      const clamped = Math.min(safeDuration, Math.max(nextSeconds, value[0] + minDistance));
+      if (clamped !== value[1]) {
+        onChange([value[0], clamped], 'end');
+      }
+      return clamped;
     },
     [minDistance, onChange, safeDuration, value],
   );
@@ -55,7 +59,8 @@ export function RangeSlider({ duration, value, onChange }: RangeSliderProps) {
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
     setActiveThumb(thumb);
-    updateThumb(thumb, clientXToSeconds(event.clientX));
+    const nextSeconds = updateThumb(thumb, clientXToSeconds(event.clientX));
+    onScrubStart?.(thumb, nextSeconds);
   };
 
   const handlePointerMove = (thumb: 'start' | 'end') => (event: PointerEvent<HTMLButtonElement>) => {
@@ -63,8 +68,10 @@ export function RangeSlider({ duration, value, onChange }: RangeSliderProps) {
     updateThumb(thumb, clientXToSeconds(event.clientX));
   };
 
-  const handlePointerUp = () => {
+  const handlePointerUp = (thumb: 'start' | 'end') => () => {
+    if (activeThumb !== thumb) return;
     setActiveThumb(null);
+    onScrubEnd?.(thumb, thumb === 'start' ? value[0] : value[1]);
   };
 
   const handleKeyDown = (thumb: 'start' | 'end') => (event: KeyboardEvent<HTMLButtonElement>) => {
@@ -115,8 +122,8 @@ export function RangeSlider({ duration, value, onChange }: RangeSliderProps) {
         style={{ left: `${startPercent}%` }}
         onPointerDown={handlePointerDown('start')}
         onPointerMove={handlePointerMove('start')}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
+        onPointerUp={handlePointerUp('start')}
+        onPointerCancel={handlePointerUp('start')}
         onKeyDown={handleKeyDown('start')}
       >
         <span className={styles.tooltip}>{formatTimestamp(value[0])}</span>
@@ -134,8 +141,8 @@ export function RangeSlider({ duration, value, onChange }: RangeSliderProps) {
         style={{ left: `${endPercent}%` }}
         onPointerDown={handlePointerDown('end')}
         onPointerMove={handlePointerMove('end')}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
+        onPointerUp={handlePointerUp('end')}
+        onPointerCancel={handlePointerUp('end')}
         onKeyDown={handleKeyDown('end')}
       >
         <span className={styles.tooltip}>{formatTimestamp(value[1])}</span>

@@ -1,50 +1,60 @@
-.logo {
-  position: fixed;
+.hero {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  overflow: hidden;
   transition:
-    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.55s ease;
-  z-index: 10;
+    max-height 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    margin-bottom 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.35s ease,
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.centered {
-  top: 50%;
-  left: 50%;
-  text-align: center;
+.heroVisible {
+  max-height: 160px;
+  margin-bottom: 32px;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.heroHidden {
+  max-height: 0;
+  margin-bottom: 0;
+  opacity: 0;
+  transform: translateY(-24px);
   pointer-events: none;
 }
 
-.centeredVisible {
-  transform: translate(-50%, calc(-50% - 140px));
-  opacity: 1;
-}
-
-.centeredHidden {
-  transform: translate(-50%, -100vh);
-  opacity: 0;
-}
-
-.centeredh1 {
-  margin: 0 0 22px;
+.heroTitle {
+  margin: 0 0 16px;
   font-family: var(--font-at-surt), sans-serif;
   font-weight: 600;
-  font-size: clamp(44px, 8vw, 64px);
+  font-size: clamp(48px, 8vw, 64px);
   line-height: 1;
+  letter-spacing: -0.02em;
   color: var(--semilight);
 }
 
-.centeredh2 {
+.heroSubtitle {
   margin: 0;
+  max-width: 440px;
   font-family: var(--font-alliance), sans-serif;
   font-weight: 400;
-  font-size: 14px;
-  line-height: 18px;
-  color: var(--light);
-  opacity: 0.9;
+  font-size: 16px;
+  line-height: 24px;
+  color: rgba(241, 241, 228, 0.72);
 }
 
 .left {
-  left: 36px;
-  top: 28px;
+  position: fixed;
+  left: 32px;
+  top: 24px;
+  z-index: 10;
+  transition:
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.4s ease;
 }
 
 .leftVisible {
@@ -53,7 +63,7 @@
 }
 
 .leftHidden {
-  transform: translateY(-120px);
+  transform: translateY(-96px);
   opacity: 0;
   pointer-events: none;
 }
@@ -71,22 +81,32 @@
   font-weight: 600;
   font-size: 32px;
   line-height: 38px;
+  letter-spacing: -0.02em;
   color: var(--semilight);
 }
 
-.centeredh1 span:first-child,
+.heroTitle span:first-child,
 .lefth1 span:first-child {
   color: var(--accent1);
 }
 
 @media (max-width: 640px) {
   .left {
-    left: 20px;
-    top: 20px;
+    left: 16px;
+    top: 16px;
   }
 
   .lefth1 {
     font-size: 26px;
     line-height: 32px;
+  }
+
+  .heroVisible {
+    margin-bottom: 24px;
+  }
+
+  .heroSubtitle {
+    font-size: 15px;
+    line-height: 22px;
   }
 }

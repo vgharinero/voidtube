@@ -1,8 +1,16 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { formatTimestamp } from '@/lib/format';
+import { TrimRange } from '@/types/voidtube';
 import styles from './VideoPlayer.module.css';
+
+const STORYBOARD_FRAME_COUNT = 10;
+
+export interface ScrubPreviewState {
+  thumb: 'start' | 'end';
+  seconds: number;
+}
 
 interface VideoPlayerProps {
   videoId: string;
@@ -10,17 +18,36 @@ interface VideoPlayerProps {
   author: string;
   duration: number;
   thumbnail: string;
+  timelineImage: string | null;
   videoURL: string;
-  previewTime: number | null;
+  range: TrimRange;
+  embedActive: boolean;
+  embedPlaybackKey: number;
+  onActivateEmbed: () => void;
+  scrubPreview: ScrubPreviewState | null;
+  seekTarget: number | null;
 }
 
-export function VideoPlayer({ videoId, title, author, duration, thumbnail, videoURL, previewTime }: VideoPlayerProps) {
+export function VideoPlayer({
+  videoId,
+  title,
+  author,
+  duration,
+  thumbnail,
+  timelineImage,
+  videoURL,
+  range,
+  embedActive,
+  embedPlaybackKey,
+  onActivateEmbed,
+  scrubPreview,
+  seekTarget,
+}: VideoPlayerProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
-  const [embedActive, setEmbedActive] = useState(false);
 
-  // Seek the embedded YouTube player when the user scrubs the trim handles.
+  // Seek the active YouTube player when the user finishes adjusting a trim handle.
   useEffect(() => {
-    if (previewTime === null || !embedActive || !iframeRef.current?.contentWindow) {
+    if (seekTarget === null || !embedActive || !iframeRef.current?.contentWindow) {
       return;
     }
 
@@ -28,21 +55,45 @@ export function VideoPlayer({ videoId, title, author, duration, thumbnail, video
       JSON.stringify({
         event: 'command',
         func: 'seekTo',
-        args: [previewTime, true],
+        args: [seekTarget, true],
       }),
       'https://www.youtube-nocookie.com',
     );
-  }, [embedActive, previewTime]);
+  }, [embedActive, seekTarget]);
 
-  const embedSrc = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(
-    videoId,
-  )}?enablejsapi=1&rel=0&modestbranding=1${previewTime !== null ? `&start=${Math.floor(previewTime)}` : ''}`;
+  const safeDuration = Math.max(1, duration);
+  const startSec = Math.floor(range[0]);
+  const endSec = Math.ceil(range[1]);
+  const isTrimmed = range[0] > 0 || range[1] < duration;
+
+  const embedParams = new URLSearchParams({
+    enablejsapi: '1',
+    rel: '0',
+    modestbranding: '1',
+    autoplay: '1',
+    start: String(startSec),
+  });
+  if (isTrimmed && endSec > startSec) {
+    embedParams.set('end', String(endSec));
+  }
+
+  const embedSrc = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?${embedParams.toString()}`;
+
+  const scrubFrameIndex =
+    scrubPreview !== null
+      ? Math.min(
+          STORYBOARD_FRAME_COUNT - 1,
+          Math.max(0, Math.round((scrubPreview.seconds / safeDuration) * (STORYBOARD_FRAME_COUNT - 1))),
+        )
+      : 0;
+  const scrubBgPositionX = STORYBOARD_FRAME_COUNT > 1 ? (scrubFrameIndex / (STORYBOARD_FRAME_COUNT - 1)) * 100 : 0;
 
   return (
     <div className={styles.wrapper}>
       <div className={styles.frame}>
         {embedActive ? (
           <iframe
+            key={embedPlaybackKey}
             ref={iframeRef}
             className={styles.iframe}
             src={embedSrc}
@@ -57,10 +108,10 @@ export function VideoPlayer({ videoId, title, author, duration, thumbnail, video
               <button
                 type="button"
                 className={styles.playButton}
-                onClick={() => setEmbedActive(true)}
-                aria-label={`Preview ${title}`}
+                onClick={onActivateEmbed}
+                aria-label={isTrimmed ? `Preview selected clip of ${title}` : `Preview ${title}`}
               >
-                ▶ Preview
+                {isTrimmed ? '▶ Preview clip' : '▶ Preview'}
               </button>
               <a
                 href={videoURL}
@@ -75,13 +126,38 @@ export function VideoPlayer({ videoId, title, author, duration, thumbnail, video
             <span className={styles.durationBadge}>{formatTimestamp(duration)}</span>
           </div>
         )}
+
+        {scrubPreview !== null && (
+          <div className={styles.scrubOverlay} aria-live="polite" data-testid="scrub-preview">
+            {timelineImage ? (
+              <div
+                className={styles.scrubFrame}
+                style={{
+                  backgroundImage: `url("${timelineImage}")`,
+                  backgroundSize: `${STORYBOARD_FRAME_COUNT * 100}% 100%`,
+                  backgroundPosition: `${scrubBgPositionX}% 0%`,
+                }}
+              />
+            ) : (
+              <img src={thumbnail} alt="" className={styles.scrubFallback} />
+            )}
+            <span className={styles.scrubBadge}>
+              {scrubPreview.thumb === 'start' ? 'Start' : 'End'} · {formatTimestamp(scrubPreview.seconds)}
+            </span>
+          </div>
+        )}
       </div>
 
       <div className={styles.meta}>
         <a href={videoURL} target="_blank" rel="noopener noreferrer" className={styles.title} title={title}>
           {title}
         </a>
-        {author && <span className={styles.author}>{author}</span>}
+        <div className={styles.metaSubrow}>
+          {author && <span className={styles.author}>{author}</span>}
+          <a href={videoURL} target="_blank" rel="noopener noreferrer" className={styles.youtubeLink}>
+            YouTube ↗
+          </a>
+        </div>
       </div>
     </div>
   );

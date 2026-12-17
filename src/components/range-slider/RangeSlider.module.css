@@ -20,7 +20,7 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 18px;
+  width: 16px;
   padding: 0;
   border: none;
   background-color: var(--semilight);
@@ -44,7 +44,7 @@
 .thumb::after {
   content: '';
   width: 2px;
-  height: 18px;
+  height: 16px;
   background-color: var(--background2);
   border-radius: 2px;
 }
@@ -60,26 +60,33 @@
 
 .tooltip {
   position: absolute;
-  top: -46px;
+  top: -36px;
   left: 50%;
   transform: translateX(-50%);
-  padding: 8px 12px;
-  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 2px 10px 0;
+  border-radius: 8px;
   background-color: var(--semilight);
   color: var(--background1);
   font-family: var(--font-alliance), sans-serif;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.2s ease;
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+  transition: opacity 0.15s ease;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.28);
 }
 
 .thumb:hover .tooltip,
-.thumb:focus-visible .tooltip,
-.thumbActive .tooltip {
+.thumb:focus-visible .tooltip {
   opacity: 1;
+}
+
+/* While actively dragging, the scrub badge inside the video frame already displays the timestamp cleanly. */
+.thumbActive .tooltip {
+  opacity: 0;
 }

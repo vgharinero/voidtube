@@ -76,8 +76,15 @@ export function DownloadFrame({
 
       {demoMode && !finished && (
         <p className={styles.demoNotice} role="note">
-          Public demo mode: search, storyboard timeline, and trim controls are live, while media downloads are disabled.
-          Self-host with Docker to enable MP3/MP4 export.
+          Demo mode ·{' '}
+          <a
+            href="https://github.com/vgharinero/voidtube#docker"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.demoLink}
+          >
+            Self-host with Docker to enable downloads ↗
+          </a>
         </p>
       )}
     </div>

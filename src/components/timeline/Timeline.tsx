@@ -22,7 +22,7 @@ export function Timeline({ timelineImage, fallbackThumbnail, startPercent, endPe
         src={src}
         className={`${styles.strip} ${styles.selected}`}
         style={{
-          clipPath: `inset(0 ${100 - clampedEnd}% 0 ${clampedStart}%)`,
+          clipPath: `inset(0 ${100 - clampedEnd}% 0 ${clampedStart}% round 10px)`,
         }}
         draggable={false}
       />

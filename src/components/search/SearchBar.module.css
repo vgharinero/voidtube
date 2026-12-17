@@ -1,19 +1,24 @@
 .searchBar {
   width: 100%;
+  height: 56px;
   display: flex;
   align-items: center;
   position: relative;
   background-color: var(--background2);
-  box-shadow: 0px 16px 18px 5px rgba(0, 0, 0, 0.14);
-  border-radius: 12px;
-  padding: 16px 44px 16px 56px;
-  transition: box-shadow 0.2s ease;
+  border: 1px solid rgba(241, 241, 228, 0.12);
+  box-shadow: 0px 16px 24px rgba(0, 0, 0, 0.22);
+  border-radius: 14px;
+  padding: 0 48px 0 56px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .searchBar:focus-within {
+  border-color: var(--accent1);
   box-shadow:
-    0px 16px 18px 5px rgba(0, 0, 0, 0.18),
-    0 0 0 2px var(--accent1);
+    0px 16px 28px rgba(0, 0, 0, 0.28),
+    0 0 0 3px rgba(232, 133, 101, 0.18);
 }
 
 .searchIcon {
@@ -23,12 +28,13 @@
   transform: translateY(-50%);
   width: 22px;
   height: 22px;
-  opacity: 0.85;
+  opacity: 0.72;
   pointer-events: none;
 }
 
 .input {
   width: 100%;
+  height: 100%;
   outline: none;
   border: none;
   background: none;
@@ -37,12 +43,11 @@
   font-size: 16px;
   line-height: 24px;
   color: var(--light);
-  padding: 0;
+  padding: 2px 0 0;
 }
 
 .input::placeholder {
-  opacity: 0.45;
-  color: var(--light);
+  color: rgba(241, 241, 228, 0.44);
 }
 
 .clearButton {

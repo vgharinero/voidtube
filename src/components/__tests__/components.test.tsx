@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { Done } from '@/components/done/Done';
 import { DownloadFrame } from '@/components/download-frame/DownloadFrame';
+import { PreviewEditor } from '@/components/preview-editor/PreviewEditor';
 import { ProgressBar } from '@/components/progress-bar/ProgressBar';
 import { RangeSlider } from '@/components/range-slider/RangeSlider';
 import { Timeline } from '@/components/timeline/Timeline';
@@ -20,7 +21,7 @@ describe('Timeline component', () => {
 
     const selected = screen.getByAltText('Video storyboard timeline');
     expect(selected).toHaveAttribute('src', 'data:image/webp;base64,ZmFrZQ==');
-    expect(selected).toHaveStyle({ clipPath: 'inset(0 20% 0 20%)' });
+    expect(selected).toHaveStyle({ clipPath: 'inset(0 20% 0 20% round 10px)' });
   });
 
   it('falls back to video thumbnail when timeline is null', () => {
@@ -123,6 +124,52 @@ describe('DownloadFrame component', () => {
 
     expect(screen.getByRole('button', { name: /download audio/i })).toBeDisabled();
     expect(screen.getByRole('button', { name: /download video/i })).toBeDisabled();
-    expect(screen.getByRole('note')).toHaveTextContent(/public demo mode/i);
+    expect(screen.getByRole('note')).toHaveTextContent(/demo mode/i);
+  });
+});
+
+describe('PreviewEditor component', () => {
+  const sampleVideo = {
+    videoId: 'eRsGyueVLvQ',
+    title: 'Sintel - Open Movie by Blender Foundation',
+    author: 'Blender',
+    duration: 888,
+    videoURL: 'https://www.youtube.com/watch?v=eRsGyueVLvQ',
+    thumbnail: 'https://i.ytimg.com/vi/eRsGyueVLvQ/hqdefault.jpg',
+    timeline: '/demo/eRsGyueVLvQ.webp',
+  };
+
+  it('shows live scrub preview on handle adjustment and resets trim range', async () => {
+    const user = userEvent.setup();
+    const onRangeChange = vi.fn();
+
+    render(<PreviewEditor video={sampleVideo} range={[120, 600]} onRangeChange={onRangeChange} loading={false} />);
+
+    const startThumb = screen.getByRole('slider', { name: 'Trim start time' });
+    startThumb.focus();
+    await user.keyboard('{ArrowRight}');
+
+    expect(onRangeChange).toHaveBeenCalledWith([121, 600]);
+    expect(screen.getByTestId('scrub-preview')).toHaveTextContent('Start · 02:01');
+
+    const resetButton = screen.getByRole('button', { name: /reset trim/i });
+    await user.click(resetButton);
+    expect(onRangeChange).toHaveBeenCalledWith([0, 888]);
+  });
+
+  it('activates embedded YouTube clip preview with start and end params', async () => {
+    const user = userEvent.setup();
+
+    const { container } = render(
+      <PreviewEditor video={sampleVideo} range={[60, 180]} onRangeChange={vi.fn()} loading={false} />,
+    );
+
+    const previewButtons = screen.getAllByRole('button', { name: /preview clip/i });
+    await user.click(previewButtons[0]!);
+
+    const iframe = container.querySelector('iframe');
+    expect(iframe).not.toBeNull();
+    expect(iframe).toHaveAttribute('src', expect.stringContaining('start=60'));
+    expect(iframe).toHaveAttribute('src', expect.stringContaining('end=180'));
   });
 });
