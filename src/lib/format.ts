@@ -101,7 +101,7 @@ export function parseTrimRange(
     throw new VoidtubeError('INVALID_INPUT', 'Trim start time exceeds the video duration.', 400);
   }
 
-  // Full video selected — no trimming needed.
+  // Full video selected, no trimming needed.
   if (maxDuration !== undefined && start === 0 && clampedEnd >= maxDuration) {
     return null;
   }

@@ -31,7 +31,7 @@ const allianceNo1 = localFont({
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 
 export const metadata: Metadata = {
-  title: 'Voidtube — Trim & Download YouTube Videos',
+  title: 'Voidtube | Trim & Download YouTube Videos',
   description:
     'Search any YouTube video or paste a URL, visually trim it with storyboard timelines powered by youtube-timeline, and download MP3 audio or MP4 video.',
   icons: {
