@@ -1,0 +1,85 @@
+.sliderOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  touch-action: none;
+}
+
+.selectionFrame {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 12px;
+  border-top: 4px solid var(--semilight);
+  border-bottom: 4px solid var(--semilight);
+  pointer-events: none;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+
+.thumb {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 18px;
+  padding: 0;
+  border: none;
+  background-color: var(--semilight);
+  cursor: grab;
+  outline: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease;
+}
+
+.thumbStart {
+  border-radius: 10px 0 0 10px;
+}
+
+.thumbEnd {
+  transform: translateX(-100%);
+  border-radius: 0 10px 10px 0;
+}
+
+.thumb::after {
+  content: '';
+  width: 2px;
+  height: 18px;
+  background-color: var(--background2);
+  border-radius: 2px;
+}
+
+.thumb:focus-visible {
+  background-color: var(--accent1);
+}
+
+.thumbActive {
+  cursor: grabbing;
+  background-color: var(--accent1);
+}
+
+.tooltip {
+  position: absolute;
+  top: -46px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 12px;
+  border-radius: 10px;
+  background-color: var(--semilight);
+  color: var(--background1);
+  font-family: 'Alliance No1', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+}
+
+.thumb:hover .tooltip,
+.thumb:focus-visible .tooltip,
+.thumbActive .tooltip {
+  opacity: 1;
+}

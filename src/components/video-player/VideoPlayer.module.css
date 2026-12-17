@@ -1,0 +1,124 @@
+.wrapper {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 4px solid var(--semilight);
+  border-radius: 16px;
+  overflow: hidden;
+  background-color: var(--background3);
+}
+
+.iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+
+.posterContainer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.poster {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.posterOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(23, 26, 39, 0.72), rgba(23, 26, 39, 0.12) 55%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.posterContainer:hover .posterOverlay,
+.posterContainer:focus-within .posterOverlay {
+  opacity: 1;
+}
+
+.playButton,
+.externalLink {
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-family: 'Alliance No1', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border: none;
+  transition: transform 0.15s ease;
+}
+
+.playButton {
+  background-color: var(--accent2);
+  color: var(--light);
+}
+
+.externalLink {
+  background-color: rgba(23, 26, 39, 0.85);
+  color: var(--semilight);
+  border: 1px solid rgba(241, 241, 228, 0.35);
+}
+
+.playButton:hover,
+.externalLink:hover {
+  transform: translateY(-1px);
+}
+
+.durationBadge {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background-color: rgba(23, 26, 39, 0.86);
+  color: var(--semilight);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 4px;
+}
+
+.title {
+  color: var(--semilight);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title:hover {
+  color: var(--accent1);
+}
+
+.author {
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 13px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}

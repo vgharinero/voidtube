@@ -1,0 +1,92 @@
+.logo {
+  position: fixed;
+  transition:
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.55s ease;
+  z-index: 10;
+}
+
+.centered {
+  top: 50%;
+  left: 50%;
+  text-align: center;
+  pointer-events: none;
+}
+
+.centeredVisible {
+  transform: translate(-50%, calc(-50% - 140px));
+  opacity: 1;
+}
+
+.centeredHidden {
+  transform: translate(-50%, -100vh);
+  opacity: 0;
+}
+
+.centeredh1 {
+  margin: 0 0 22px;
+  font-family: 'AT Surt Exp', sans-serif;
+  font-weight: 600;
+  font-size: clamp(44px, 8vw, 64px);
+  line-height: 1;
+  color: var(--semilight);
+}
+
+.centeredh2 {
+  margin: 0;
+  font-family: 'Alliance No1', sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--light);
+  opacity: 0.9;
+}
+
+.left {
+  left: 36px;
+  top: 28px;
+}
+
+.leftVisible {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.leftHidden {
+  transform: translateY(-120px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.leftButton {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.lefth1 {
+  display: inline-block;
+  font-family: 'AT Surt Exp', sans-serif;
+  font-weight: 600;
+  font-size: 32px;
+  line-height: 38px;
+  color: var(--semilight);
+}
+
+.centeredh1 span:first-child,
+.lefth1 span:first-child {
+  color: var(--accent1);
+}
+
+@media (max-width: 640px) {
+  .left {
+    left: 20px;
+    top: 20px;
+  }
+
+  .lefth1 {
+    font-size: 26px;
+    line-height: 32px;
+  }
+}

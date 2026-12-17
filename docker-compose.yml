@@ -1,0 +1,13 @@
+services:
+  voidtube:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - '${PORT:-3000}:3000'
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      MAX_VIDEO_DURATION_SECONDS: ${MAX_VIDEO_DURATION_SECONDS:-7200}
+      DOWNLOAD_TTL_MS: ${DOWNLOAD_TTL_MS:-300000}
+    restart: unless-stopped

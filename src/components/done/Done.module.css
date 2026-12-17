@@ -1,0 +1,73 @@
+.progressGroup {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+
+.done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  font-family: 'Alliance No1', sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--light);
+  gap: 28px;
+  text-align: center;
+}
+
+.doneText {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 90%;
+}
+
+.doneHeadline {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--semilight);
+}
+
+.filename {
+  margin: 0;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.65);
+  word-break: break-word;
+}
+
+.errorText {
+  margin: 0;
+  max-width: 85%;
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: var(--error-bg);
+  border: 1px solid var(--error-border);
+  color: var(--semilight);
+}
+
+.secondaryButton {
+  background: transparent;
+  border: 1px solid rgba(241, 241, 228, 0.35);
+  color: var(--semilight);
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-family: 'Alliance No1', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.secondaryButton:hover {
+  border-color: var(--accent1);
+  color: var(--accent1);
+}
